@@ -79,7 +79,3 @@ resource "aws_iam_role_policy" "github_actions_tfstate" {
   })
 }
 
-output "github_actions_role_arn" {
-  description = "ARN of the IAM Role assumed by GitHub Actions via OIDC"
-  value       = aws_iam_role.github_actions.arn
-}

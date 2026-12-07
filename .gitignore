@@ -7,6 +7,7 @@ progress.db
 .terraform/
 *.tfstate
 .tfstate.
+*.tfstate.*
 .terraform.lock.hcl
 
 # Local Terraform variable files (keep examples)

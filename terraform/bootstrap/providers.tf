@@ -6,10 +6,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+
   }
 
   backend "s3" {
-    bucket       = "your-tfstate-bucket-name"
+    bucket       = "devops-ready-project-tfstate-847291"
     key          = "app/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true

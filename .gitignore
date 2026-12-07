@@ -2,3 +2,37 @@
 __pycache__/
 progress.db
 .DS_Store
+
+# Local Terraform directories and state files
+.terraform/
+*.tfstate
+.tfstate.
+.terraform.lock.hcl
+
+# Local Terraform variable files (keep examples)
+*.tfvars
+!*.tfvars.example
+
+# Crash logs and override files
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Python / virtual environments / caches
+_pycache_/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# IDE & macOS files
+.DS_Store
+.idea/
+.vscode/

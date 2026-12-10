@@ -26,3 +26,27 @@ variable "app_port" {
   type        = number
   default     = 8000
 }
+
+variable "image_tag" {
+  description = "Container image tag to deploy from ECR"
+  type        = string
+  default     = "latest"
+}
+
+variable "task_cpu" {
+  description = "CPU units for the Fargate task (e.g., 256, 512)"
+  type        = number
+  default     = 256
+}
+
+variable "task_memory" {
+  description = "Memory in MiB for the Fargate task (e.g., 512, 1024)"
+  type        = number
+  default     = 512
+}
+
+variable "desired_count" {
+  description = "Desired number of running ECS tasks"
+  type        = number
+  default     = 2
+}

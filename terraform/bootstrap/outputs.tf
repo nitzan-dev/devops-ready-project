@@ -17,3 +17,8 @@ output "github_oidc_provider_arn" {
   description = "ARN of the GitHub OIDC Provider in AWS IAM"
   value       = aws_iam_openid_connect_provider.github.arn
 }
+
+output "ecr_repository_url" {
+  description = "URL of the ECR repository"
+  value       = aws_ecr_repository.app.repository_url
+}

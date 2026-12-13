@@ -109,7 +109,7 @@ resource "aws_ecs_service" "app" {
 
   network_configuration {
     subnets         = module.vpc.private_subnets
-    security_groups = [aws_security_group.ecs.id]
+    security_groups = [aws_security_group.ecs_tasks.id]
   }
 
   load_balancer {

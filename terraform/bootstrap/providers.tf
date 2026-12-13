@@ -11,7 +11,7 @@ terraform {
 
   backend "s3" {
     bucket       = "devops-ready-project-tfstate-847291"
-    key          = "app/terraform.tfstate"
+    key          = "bootstrap/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
     use_lockfile = true

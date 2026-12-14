@@ -22,6 +22,10 @@ resource "aws_iam_openid_connect_provider" "github" {
 resource "aws_iam_role" "github_actions" {
   name = "${var.project_name}-github-actions-role"
 
+  # אם רוצים להגביל לענף אחד ספציפי (למשל main):
+  # "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  # אם רוצים לאפשר לכל ענף בריפו (למשל בזמן עבודה משותפת על branches/PRs):
+  # "repo:${var.github_repo}:*"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -36,7 +40,7 @@ resource "aws_iam_role" "github_actions" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
           }
         }
       }
@@ -110,4 +114,9 @@ resource "aws_iam_role_policy" "github_actions_ecr" {
       }
     ]
   })
+}
+
+output "github_actions_role_arn" {
+  description = "ARN של ה-IAM Role עבור GitHub Actions OIDC"
+  value       = aws_iam_role.github_actions.arn
 }

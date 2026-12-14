@@ -116,7 +116,3 @@ resource "aws_iam_role_policy" "github_actions_ecr" {
   })
 }
 
-output "github_actions_role_arn" {
-  description = "ARN של ה-IAM Role עבור GitHub Actions OIDC"
-  value       = aws_iam_role.github_actions.arn
-}

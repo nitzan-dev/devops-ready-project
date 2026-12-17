@@ -130,6 +130,8 @@ resource "aws_iam_role_policy" "github_actions_ecs_deploy" {
           "ecs:RegisterTaskDefinition",
           "ecs:DescribeServices",
           "ecs:UpdateService"
+          "ecs:ListServices"
+          "ecs:ListClusters"
         ]
         Resource = "*"
       },

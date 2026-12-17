@@ -64,3 +64,27 @@ jobs:
           docker build --platform linux/amd64 -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+          
+      - name: Force new deployment in ECS
+        run: |
+          CLUSTER_ARN=$(aws ecs list-clusters --region ${{ env.AWS_REGION }} --query 'clusterArns[0]' --output text)
+          SERVICE_ARN=$(aws ecs list-services --cluster "$CLUSTER_ARN" --region ${{ env.AWS_REGION }} --query 'serviceArns[0]' --output text)
+
+          if [ "$CLUSTER_ARN" = "None" ] || [ -z "$CLUSTER_ARN" ]; then
+            echo "No ECS cluster found, skipping deploy."
+            exit 0
+          fi
+
+          if [ "$SERVICE_ARN" = "None" ] || [ -z "$SERVICE_ARN" ]; then
+            echo "No ECS service found in cluster, skipping deploy."
+            exit 0
+          fi
+
+          echo "Deploying to Cluster: $CLUSTER_ARN"
+          echo "Service: $SERVICE_ARN"
+
+          aws ecs update-service \
+            --cluster "$CLUSTER_ARN" \
+            --service "$SERVICE_ARN" \
+            --force-new-deployment \
+            --region ${{ env.AWS_REGION }}

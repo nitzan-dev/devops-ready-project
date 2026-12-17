@@ -7,7 +7,7 @@ on:
 
 permissions:
   id-token: write
-  contents: read
+  contents: write
 
 env:
   AWS_REGION: us-east-1
@@ -19,6 +19,32 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate next version tag
+        id: version
+        run: |
+          MAJOR=$(tr -d '[:space:]' < VERSION)
+          git fetch --tags --force
+
+          LATEST_TAG=$(git tag --list "${MAJOR}.*" --sort=-v:refname | head -n 1)
+
+          if [ -z "$LATEST_TAG" ]; then
+            NEXT_MINOR=0
+          else
+            CURRENT_MINOR=${LATEST_TAG#*.}
+            NEXT_MINOR=$((CURRENT_MINOR + 1))
+          fi
+
+          NEW_TAG="${MAJOR}.${NEXT_MINOR}"
+          echo "Next tag will be: $NEW_TAG"
+          echo "tag=$NEW_TAG" >> "$GITHUB_OUTPUT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$NEW_TAG"
+          git push origin "$NEW_TAG"
 
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4

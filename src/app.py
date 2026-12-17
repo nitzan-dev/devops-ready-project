@@ -91,6 +91,11 @@ app.jinja_env.filters["md_inline"] = lambda value: to_html(value, inline=True)
 
 # ---------- Pages ----------
 
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
+
 @app.route("/")
 def index():
     scores = db.latest_scores()
@@ -181,4 +186,4 @@ def switch_language():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=8000)

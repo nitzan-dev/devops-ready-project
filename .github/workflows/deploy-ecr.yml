@@ -1,4 +1,28 @@
-- name: Calculate next version tag
+name: Build and Push Image to ECR
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: write
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: devops-ready-project-repo
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate next version tag
         id: version
         run: |
           MAJOR=$(tr -d '[:space:]' < VERSION)

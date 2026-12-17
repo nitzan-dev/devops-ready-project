@@ -115,4 +115,37 @@ resource "aws_iam_role_policy" "github_actions_ecr" {
     ]
   })
 }
+resource "aws_iam_role_policy" "github_actions_ecs_deploy" {
+  name = "${var.project_name}-ecs-deploy"
+  role = aws_iam_role.github_actions.id
 
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EcsTaskAndServiceDeploy"
+        Effect = "Allow"
+        Action = [
+          "ecs:DescribeTaskDefinition",
+          "ecs:RegisterTaskDefinition",
+          "ecs:DescribeServices",
+          "ecs:UpdateService"
+        ]
+        Resource = "*"
+      },
+      {
+        Sid    = "PassTaskRoles"
+        Effect = "Allow"
+        Action = [
+          "iam:PassRole"
+        ]
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "iam:PassedToService" = "ecs-tasks.amazonaws.com"
+          }
+        }
+      }
+    ]
+  })
+}

@@ -1,28 +1,4 @@
-name: Build and Push Image to ECR
-
-on:
-  push:
-    branches:
-      - main
-
-permissions:
-  id-token: write
-  contents: write
-
-env:
-  AWS_REGION: us-east-1
-  ECR_REPOSITORY: devops-ready-project-repo
-
-jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Calculate next version tag
+- name: Calculate next version tag
         id: version
         run: |
           MAJOR=$(tr -d '[:space:]' < VERSION)
@@ -59,8 +35,8 @@ jobs:
       - name: Build and push Docker image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          IMAGE_TAG=${{ github.sha }}
           docker build --platform linux/amd64 -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"

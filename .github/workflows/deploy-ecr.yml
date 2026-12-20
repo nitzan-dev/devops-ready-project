@@ -15,8 +15,8 @@ env:
 
 jobs:
   build-and-push:
-      runs-on: ubuntu-latest
-      steps:
+    runs-on: ubuntu-latest
+    steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
@@ -56,7 +56,7 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-       - name: Set up QEMU
+      - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
@@ -75,12 +75,13 @@ jobs:
       - name: Force new deployment in ECS
         run: |
           CLUSTER_ARN=$(aws ecs list-clusters --region ${{ env.AWS_REGION }} --query 'clusterArns[0]' --output text)
-          SERVICE_ARN=$(aws ecs list-services --cluster "$CLUSTER_ARN" --region ${{ env.AWS_REGION }} --query 'serviceArns[0]' --output text)
 
           if [ "$CLUSTER_ARN" = "None" ] || [ -z "$CLUSTER_ARN" ]; then
             echo "No ECS cluster found, skipping deploy."
             exit 0
           fi
+
+          SERVICE_ARN=$(aws ecs list-services --cluster "$CLUSTER_ARN" --region ${{ env.AWS_REGION }} --query 'serviceArns[0]' --output text)
 
           if [ "$SERVICE_ARN" = "None" ] || [ -z "$SERVICE_ARN" ]; then
             echo "No ECS service found in cluster, skipping deploy."

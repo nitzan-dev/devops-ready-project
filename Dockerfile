@@ -3,10 +3,7 @@ FROM python:3.14-slim
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && rm -rf /usr/local/lib/python3.14/site-packages/setuptools* \
-              /usr/local/lib/python3.14/site-packages/pkg_resources* \
-              /usr/local/lib/python3.14/site-packages/_distutils_hack*
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 

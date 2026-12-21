@@ -72,7 +72,7 @@ jobs:
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.version.outputs.tag }}
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
 
-      - name: Force new deployment in ECS
+      - name: Deploy new image tag to ECS
         run: |
           CLUSTER_ARN=$(aws ecs list-clusters --region ${{ env.AWS_REGION }} --query 'clusterArns[0]' --output text)
 
@@ -88,11 +88,61 @@ jobs:
             exit 0
           fi
 
-          echo "Deploying to Cluster: $CLUSTER_ARN"
-          echo "Service: $SERVICE_ARN"
+          TASK_DEF_ARN=$(aws ecs describe-services \
+            --cluster "$CLUSTER_ARN" \
+            --services "$SERVICE_ARN" \
+            --region ${{ env.AWS_REGION }} \
+            --query 'services[0].taskDefinition' \
+            --output text)
+
+          NEW_IMAGE="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.version.outputs.tag }}"
+          echo "Deploying image: $NEW_IMAGE"
+
+          aws ecs describe-task-definition \
+            --task-definition "$TASK_DEF_ARN" \
+            --region ${{ env.AWS_REGION }} \
+            --query 'taskDefinition' > task-def.json
+
+          python3 -c '
+          import json, sys
+
+          with open("task-def.json") as f:
+              td = json.load(f)
+
+          new_image = sys.argv[1]
+          for container in td["containerDefinitions"]:
+              container["image"] = new_image
+
+          payload = {
+              "family": td["family"],
+              "taskRoleArn": td.get("taskRoleArn"),
+              "executionRoleArn": td.get("executionRoleArn"),
+              "networkMode": td.get("networkMode"),
+              "containerDefinitions": td["containerDefinitions"],
+              "volumes": td.get("volumes", []),
+              "placementConstraints": td.get("placementConstraints", []),
+              "requiresCompatibilities": td.get("requiresCompatibilities", []),
+              "cpu": td.get("cpu"),
+              "memory": td.get("memory"),
+              "runtimePlatform": td.get("runtimePlatform"),
+          }
+          payload = {k: v for k, v in payload.items() if v is not None}
+
+          with open("new-task-def.json", "w") as f:
+              json.dump(payload, f)
+          ' "$NEW_IMAGE"
+
+          NEW_TASK_DEF_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file://new-task-def.json \
+            --region ${{ env.AWS_REGION }} \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+
+          echo "Registered new task definition: $NEW_TASK_DEF_ARN"
 
           aws ecs update-service \
             --cluster "$CLUSTER_ARN" \
             --service "$SERVICE_ARN" \
+            --task-definition "$NEW_TASK_DEF_ARN" \
             --force-new-deployment \
             --region ${{ env.AWS_REGION }}

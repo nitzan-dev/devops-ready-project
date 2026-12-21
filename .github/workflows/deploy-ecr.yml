@@ -72,6 +72,41 @@ jobs:
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.version.outputs.tag }}
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
 
+      - name: Build local image for verification
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: devops-ready-project-app:verify
+
+      - name: Smoke test container and /health endpoint
+        run: |
+          set -e
+          CONTAINER_NAME="smoke-test-app"
+          docker run -d --rm --name "$CONTAINER_NAME" -p 8000:8000 devops-ready-project-app:verify
+          trap 'docker logs "$CONTAINER_NAME" || true; docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health | grep -q "ok"; then
+              echo "Health check passed on attempt $i"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Health check failed after 30 seconds"
+          exit 1
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: devops-ready-project-app:verify
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+
       - name: Deploy new image tag to ECS
         run: |
           CLUSTER_ARN=$(aws ecs list-clusters --region ${{ env.AWS_REGION }} --query 'clusterArns[0]' --output text)

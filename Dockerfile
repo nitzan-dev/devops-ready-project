@@ -4,8 +4,9 @@ WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
-    && python -m pip uninstall -y setuptools || true
+    && rm -rf /usr/local/lib/python3.14/site-packages/setuptools* \
+              /usr/local/lib/python3.14/site-packages/pkg_resources* \
+              /usr/local/lib/python3.14/site-packages/_distutils_hack*
 
 COPY . .
 

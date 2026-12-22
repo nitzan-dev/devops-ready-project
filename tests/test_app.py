@@ -1,7 +1,7 @@
 import pytest
 
 # התאם את השורה הבאה לשם המודול והאובייקט של Flask בפרויקט שלך
-from app import app
+from src.app import app
 
 
 @pytest.fixture

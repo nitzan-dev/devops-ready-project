@@ -1,7 +1,7 @@
 locals {
-  prefix        = "devops-ready-project-dev"
-  region        = "us-east-1"
-  alarm_actions = var.enable_alerts ? [aws_sns_topic.alerts[0].arn] : []
+  region           = "us-east-1"
+  monitoring_prefix = "${local.prefix}"
+  alarm_actions    = var.enable_alerts ? [aws_sns_topic.alerts[0].arn] : []
 
   alarms = {
     unhealthy_hosts = {
@@ -15,21 +15,24 @@ locals {
   }
 }
 
-variable "enable_alerts" { type = bool, default = false }
-variable "alert_email" { type = string, default = "" }
+variable "enable_alerts" {
+  type    = bool
+  default = false
+}
+
+variable "alert_email" {
+  type    = string
+  default = ""
+}
+
 variable "alb_arn_suffix" { type = string }
 variable "target_group_arn_suffix" { type = string }
 variable "ecs_cluster_name" { type = string }
 variable "ecs_service_name" { type = string }
 
-resource "aws_cloudwatch_log_group" "app" {
-  name              = "/ecs/${local.prefix}-app"
-  retention_in_days = 14
-}
-
 resource "aws_sns_topic" "alerts" {
   count = var.enable_alerts ? 1 : 0
-  name  = "${local.prefix}-alerts"
+  name  = "${local.monitoring_prefix}-alerts"
 }
 
 resource "aws_sns_topic_subscription" "email" {
@@ -41,7 +44,7 @@ resource "aws_sns_topic_subscription" "email" {
 
 resource "aws_cloudwatch_metric_alarm" "this" {
   for_each            = local.alarms
-  alarm_name          = "${local.prefix}-${replace(each.key, "_", "-")}"
+  alarm_name          = "${local.monitoring_prefix}-${replace(each.key, "_", "-")}"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
   metric_name         = each.value.metric
@@ -55,7 +58,7 @@ resource "aws_cloudwatch_metric_alarm" "this" {
 }
 
 resource "aws_cloudwatch_dashboard" "main" {
-  dashboard_name = "${local.prefix}-dashboard"
+  dashboard_name = "${local.monitoring_prefix}-dashboard"
   dashboard_body = jsonencode({
     widgets = [
       {

@@ -1,16 +1,21 @@
 locals {
-  region           = "us-east-1"
-  monitoring_prefix = "${local.prefix}"
-  alarm_actions    = var.enable_alerts ? [aws_sns_topic.alerts[0].arn] : []
+  region            = "us-east-1"
+  monitoring_prefix = local.prefix
+  alarm_actions     = var.enable_alerts ? [aws_sns_topic.alerts[0].arn] : []
+
+  alb_arn_suffix          = aws_lb.app.arn_suffix
+  target_group_arn_suffix = aws_lb_target_group.app.arn_suffix
+  ecs_cluster_name        = aws_ecs_cluster.app.name
+  ecs_service_name        = aws_ecs_service.app.name
 
   alarms = {
     unhealthy_hosts = {
       metric = "UnHealthyHostCount", ns = "AWS/ApplicationELB", stat = "Maximum", threshold = 0
-      dims   = { LoadBalancer = var.alb_arn_suffix, TargetGroup = var.target_group_arn_suffix }
+      dims   = { LoadBalancer = local.alb_arn_suffix, TargetGroup = local.target_group_arn_suffix }
     }
     alb_5xx = {
       metric = "HTTPCode_ELB_5XX_Count", ns = "AWS/ApplicationELB", stat = "Sum", threshold = 5
-      dims   = { LoadBalancer = var.alb_arn_suffix }
+      dims   = { LoadBalancer = local.alb_arn_suffix }
     }
   }
 }
@@ -24,11 +29,6 @@ variable "alert_email" {
   type    = string
   default = ""
 }
-
-variable "alb_arn_suffix" { type = string }
-variable "target_group_arn_suffix" { type = string }
-variable "ecs_cluster_name" { type = string }
-variable "ecs_service_name" { type = string }
 
 resource "aws_sns_topic" "alerts" {
   count = var.enable_alerts ? 1 : 0
@@ -66,9 +66,9 @@ resource "aws_cloudwatch_dashboard" "main" {
         properties = {
           region = local.region, title = "ALB Health & 5XX", period = 60, stat = "Sum",
           metrics = [
-            ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", var.target_group_arn_suffix, "LoadBalancer", var.alb_arn_suffix],
-            ["AWS/ApplicationELB", "UnHealthyHostCount", "TargetGroup", var.target_group_arn_suffix, "LoadBalancer", var.alb_arn_suffix],
-            ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", var.alb_arn_suffix]
+            ["AWS/ApplicationELB", "HealthyHostCount", "TargetGroup", local.target_group_arn_suffix, "LoadBalancer", local.alb_arn_suffix],
+            ["AWS/ApplicationELB", "UnHealthyHostCount", "TargetGroup", local.target_group_arn_suffix, "LoadBalancer", local.alb_arn_suffix],
+            ["AWS/ApplicationELB", "HTTPCode_ELB_5XX_Count", "LoadBalancer", local.alb_arn_suffix]
           ]
         }
       },
@@ -77,8 +77,8 @@ resource "aws_cloudwatch_dashboard" "main" {
         properties = {
           region = local.region, title = "ECS CPU & Memory (%)", period = 60, stat = "Average",
           metrics = [
-            ["AWS/ECS", "CPUUtilization", "ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_name],
-            ["AWS/ECS", "MemoryUtilization", "ClusterName", var.ecs_cluster_name, "ServiceName", var.ecs_service_name]
+            ["AWS/ECS", "CPUUtilization", "ClusterName", local.ecs_cluster_name, "ServiceName", local.ecs_service_name],
+            ["AWS/ECS", "MemoryUtilization", "ClusterName", local.ecs_cluster_name, "ServiceName", local.ecs_service_name]
           ]
         }
       }

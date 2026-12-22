@@ -10,7 +10,7 @@ python3 -m venv .venv
 .venv/bin/python app.py
 ```
 
-Open http://localhost:5001
+Open http://localhost:8000
 
 Progress is saved in `progress.db` (SQLite). Set `DB_PATH` to store it somewhere else.
 
